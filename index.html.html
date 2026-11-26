@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fd">
+<title>JCAF WizConnect · Secure QR Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--ink:#101d31;--muted:#687891;--blue:#3154dc;--cyan:#08a4c5;--green:#078553;--red:#c43b43;--line:#e7edf7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 16px 40px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#e8efff 0%,#e7f7f8 52%,#fbf5e9 100%)}
+.wrap{width:min(560px,100%);margin:0 auto}.brand{display:flex;align-items:center;gap:13px;margin:4px 0 18px}.logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 8px 20px #3154dc33}.brand strong{display:block;font-size:16px}.brand small{color:var(--muted)}
+.card{background:#ffffffed;border:1px solid #ffffff;border-radius:27px;padding:23px;box-shadow:0 18px 55px #1d35571c}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#178ba5}.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.head h1{font-size:25px;letter-spacing:-1px;margin:5px 0}.desc{color:var(--muted);line-height:1.6;font-size:13px;margin:8px 0 18px}.tag{white-space:nowrap;padding:8px 11px;border-radius:99px;background:#eef5ff;color:#3154dc;font-size:10px;font-weight:800}
+.viewer{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at center,#263c55,#0d1725 75%);min-height:300px;display:grid;place-items:center}.viewer:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 60%,#07111c55)}#reader{width:100%;min-height:300px}#reader video{width:100%!important;height:auto!important;object-fit:cover;border-radius:22px}#reader__dashboard_section,#reader__status_span{display:none!important}.frame{position:absolute;z-index:3;left:50%;top:50%;width:min(68%,260px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;border-radius:18px;box-shadow:0 0 0 999px #07111c20}.frame i{position:absolute;width:34px;height:34px;border:solid white;filter:drop-shadow(0 1px 4px #0008)}.frame i:nth-child(1){left:0;top:0;border-width:4px 0 0 4px;border-radius:10px 0 0}.frame i:nth-child(2){right:0;top:0;border-width:4px 4px 0 0;border-radius:0 10px 0 0}.frame i:nth-child(3){left:0;bottom:0;border-width:0 0 4px 4px;border-radius:0 0 0 10px}.frame i:nth-child(4){right:0;bottom:0;border-width:0 4px 4px 0;border-radius:0 0 10px}
+.status{display:flex;align-items:center;gap:10px;margin:16px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}.dot{width:9px;height:9px;flex:0 0 auto;border-radius:50%;background:#d49a29;box-shadow:0 0 0 4px #d49a291c}.status.live .dot{background:#12a672;box-shadow:0 0 0 4px #12a67220;animation:pulse 1.5s infinite}.status.error{color:var(--red)}.status.error .dot{background:var(--red)}@keyframes pulse{50%{box-shadow:0 0 0 8px #12a67200}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.btn{border:0;border-radius:15px;padding:14px 16px;font:700 13px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;min-height:49px}.primary{color:white;background:linear-gradient(100deg,var(--blue),var(--cyan));box-shadow:0 9px 20px #3154dc2b}.secondary{color:#3154dc;background:white;border:1px solid var(--line);box-shadow:0 4px 12px #1d355710}.btn:disabled{opacity:.55;cursor:wait}.fine{font-size:10px;line-height:1.6;color:#8491a5;margin:15px 2px 0}.hidden{display:none!important}.upload{display:block;text-align:center;margin-top:14px;color:#3154dc;font-size:12px;font-weight:700;cursor:pointer}.upload input{display:none}.foot{text-align:center;color:#8794a8;font-size:10px;margin:17px 0}
+@media(max-width:420px){body{padding:14px 11px 28px}.card{padding:17px;border-radius:23px}.head h1{font-size:22px}.viewer,#reader{min-height:270px}.actions{grid-template-columns:1fr}.tag{font-size:9px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand"><div class="logo">JCAF</div><div><strong>JCAF WizConnect</strong><small>Secure meeting attendance</small></div></header>
+  <section class="card">
+    <div class="head"><div><div class="eyebrow">SECURE CHECK-IN · LIVE SCANNER</div><h1>Scan meeting QR</h1></div><span class="tag">ONE-TIME SESSION</span></div>
+    <p class="desc">Allow camera access and point your phone at the active meeting QR code. Attendance is confirmed securely by JCAF WizConnect.</p>
+    <div class="viewer"><div id="reader"></div><div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    <div id="status" class="status"><span class="dot"></span><span id="statusText">Ready to start the rear camera.</span></div>
+    <div class="actions"><button id="start" class="btn primary" type="button">Start camera</button><button id="cancel" class="btn secondary" type="button">Back to JCAF</button></div>
+    <label class="upload">Or scan a QR from an image<input id="image" type="file" accept="image/*"></label>
+    <p class="fine">Your login credentials are not shared with this scanner page. A temporary one-use ticket is used to submit the scanned QR to the JCAF Apps Script backend.</p>
+  </section>
+  <div class="foot">JCAF WizConnect · Secure attendance</div>
+</main>
+<form id="submitForm" method="post" class="hidden">
+  <input type="hidden" name="ticket" id="ticketField">
+  <input type="hidden" name="qr" id="qrField">
+</form>
+<script>
+(function(){
+  'use strict';
+  var params=new URLSearchParams(window.location.search);
+  var ticket=params.get('ticket')||'';
+  var endpoint=params.get('endpoint')||'';
+  // Remove one-time credentials from the visible URL and browser history immediately.
+  try{history.replaceState(null,'',window.location.pathname)}catch(ignore){}
+  var status=$('status'),statusText=$('statusText'),startBtn=$('start'),cancelBtn=$('cancel'),scanner=null,busy=false,stopped=false;
+  function $(id){return document.getElementById(id)}
+  function setStatus(kind,message){status.className='status'+(kind==='live'?' live':kind==='error'?' error':'');statusText.textContent=message}
+  function validConfig(){
+    try{var u=new URL(endpoint);return !!ticket&&ticket.length>=32&&u.protocol==='https:'&&u.hostname==='script.google.com'&&u.pathname.indexOf('/macros/s/')===0&&/\/exec$/.test(u.pathname)}catch(e){return false}
+  }
+  function stopScanner(){
+    if(!scanner)return Promise.resolve();var current=scanner;scanner=null;
+    var stop=Promise.resolve();try{if(current.isScanning)stop=current.stop().catch(function(){});}catch(e){}
+    return stop.then(function(){try{current.clear()}catch(e){}});
+  }
+  function submitQr(decoded){
+    if(busy||stopped)return;var value=String(decoded||'').trim();
+    if(value.length<40||value.length>256){setStatus('error','This does not look like a JCAF meeting QR. Keep scanning the active meeting QR.');return}
+    busy=true;stopped=true;startBtn.disabled=true;setStatus('','QR detected. Submitting securely for attendance verification…');
+    stopScanner().then(function(){
+      $('ticketField').value=ticket;$('qrField').value=value;$('submitForm').action=endpoint;$('submitForm').submit();
+    });
+  }
+  function cameraError(err){
+    var msg=String(err&&err.message||err||'');
+    if(/permission|denied|notallowed|security/i.test(msg))setStatus('error','Camera permission was denied. Allow camera access for this GitHub Pages site in your browser settings, then try again.');
+    else if(/notfound|no camera|device/i.test(msg))setStatus('error','No camera was found on this device. You can scan a QR image instead.');
+    else setStatus('error','Could not start the camera. Use Chrome over HTTPS, allow camera permission and close other apps using the camera.');
+    startBtn.disabled=false;startBtn.textContent='Try camera again';
+  }
+  function startCamera(){
+    if(busy||scanner)return;
+    if(!validConfig()){setStatus('error','This scanner link is incomplete or expired. Return to JCAF WizConnect and open Scan QR Code again.');return}
+    if(!window.Html5Qrcode){setStatus('error','The scanner library could not load. Check your internet connection and refresh this page.');return}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('error','This browser does not support live camera access. Open this page in Chrome over HTTPS.');return}
+    startBtn.disabled=true;startBtn.textContent='Starting camera…';setStatus('','Requesting rear-camera permission…');
+    var instance=new Html5Qrcode('reader');scanner=instance;
+    var config={fps:12,qrbox:function(w,h){var side=Math.floor(Math.min(w,h)*.72);side=Math.max(180,Math.min(300,side));return{width:side,height:side}},aspectRatio:1,disableFlip:false,videoConstraints:{facingMode:{ideal:'environment'}}};
+    function onSuccess(decoded){submitQr(decoded)}
+    Html5Qrcode.getCameras().then(function(cameras){
+      if(stopped||scanner!==instance)return;
+      if(!cameras||!cameras.length)throw new Error('No camera device found');
+      var back=cameras.filter(function(c){return /back|rear|environment|world/i.test(c.label||'')})[0];
+      return instance.start(back?back.id:{facingMode:'environment'},config,onSuccess,function(){}).catch(function(first){
+        if(back)return instance.start({facingMode:'environment'},config,onSuccess,function(){});
+        throw first;
+      });
+    }).then(function(){
+      if(stopped||scanner!==instance){stopScanner();return}
+      startBtn.disabled=false;startBtn.textContent='Camera active';setStatus('live','Rear camera is active. Hold the meeting QR steady inside the frame.');
+    }).catch(function(err){if(scanner===instance){scanner=null;instance.clear().catch(function(){});}cameraError(err)});
+  }
+  startBtn.addEventListener('click',startCamera);
+  cancelBtn.addEventListener('click',function(){stopped=true;stopScanner().then(function(){if(validConfig()){var u=new URL(endpoint);u.search='';window.location.href=u.toString()}else window.history.back()})});
+  $('image').addEventListener('change',function(){var file=this.files&&this.files[0];this.value='';if(!file||busy)return;if(!validConfig()){setStatus('error','Scanner link expired. Return to JCAF and open the scanner again.');return}if(!window.Html5Qrcode){setStatus('error','QR image reader could not load.');return}busy=true;setStatus('','Reading QR image…');var imageScanner=new Html5Qrcode('reader');imageScanner.scanFile(file,true).then(function(decoded){return imageScanner.clear().then(function(){scanner=null;busy=false;submitQr(decoded)})}).catch(function(){imageScanner.clear().catch(function(){});busy=false;setStatus('error','No readable QR found. Choose a clearer image or use the live camera.');})});
+  if(!validConfig()){startBtn.disabled=true;setStatus('error','Invalid or expired scanner link. Return to JCAF WizConnect and open the scanner again.');}
+})();
+</script>
+</body>
+</html>
